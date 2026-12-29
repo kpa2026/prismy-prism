@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismy · PRISM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, unhurried — a gentle companion for adults 50+, never clinical or alarmist
+   IDEA: a living prism of light that walks beside you; one small idea a day, you set the pace
+   PICTURE: Prismy herself, a glowing rounded prism with crescent eyes, floating with a soft shadow
+   COLOUR and TYPE: airy white-lavender ground, Prismy's spectrum (coral, magenta, cobalt, cyan) as accents, pastel habit tiles; Poppins
+   LAYOUT: one phone screen, large type (18px base), big touch targets, one action per screen, bottom tabs */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f5f4,#0c0d1f);--surface:light-dark(#ffffff,#171a33);--soft:light-dark(#eeedf8,#21254a);
+ --ink:light-dark(#1d1b38,#f1f0ff);--muted:light-dark(#5b5876,#b5b3d4);--line:light-dark(#e4e2f2,#2c3060);
+ --blue:#1f4dff;--violet:#7a3cff;--pink:#ff4fb8;--coral:#ff5a3c;--cyan:#16d9ec;
+ --peach:light-dark(#ffd3a1,#5a3b1d);--aqua:light-dark(#bdf0f6,#123f48);--rose:light-dark(#ffd0ea,#4f1d3d);--leaf:light-dark(#d2f2c9,#1f4224);--lilac:light-dark(#ddd6ff,#2e2760);
+ --fs:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center;
+ background-image:radial-gradient(40vw 40vw at 15% 20%,rgba(31,77,255,.10),transparent 70%),radial-gradient(35vw 35vw at 85% 80%,rgba(255,79,184,.10),transparent 70%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:14px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 12px}
+.note{font-size:13px;color:var(--muted);text-align:center;max-width:390px}
+.phone{position:relative;width:390px;height:844px;max-height:calc(100vh - 80px);min-height:640px;background:var(--bg);border-radius:46px;overflow:hidden;
+ box-shadow:0 0 0 10px light-dark(#fff,#1d2040),0 0 0 11px var(--line),0 40px 80px -30px rgba(31,40,120,.35);display:flex;flex-direction:column}
+@media(max-width:500px){body{display:block}.stage{padding:0;gap:0}.phone{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none}.note{display:none}}
+.status{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600}
+.view{flex:1;overflow-y:auto;padding:4px 22px 24px;display:none;flex-direction:column}
+.view.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:30px;line-height:1.15;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.btn{min-height:60px;border-radius:30px;padding:0 26px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--surface);border:1.5px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
+.icon{width:52px;height:52px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center}
+.icon svg{width:24px;height:24px}
+/* Prismy */
+.prismy{display:block;margin:auto;position:relative}
+.prismy svg{width:100%;height:auto;overflow:visible;display:block}
+.prismy .body{transform-origin:50% 60%;animation:float 5s ease-in-out infinite}
+.prismy .shadow{transform-origin:50% 50%;animation:shad 5s ease-in-out infinite}
+.prismy .blob{transform-box:fill-box;transform-origin:center;animation:drift 9s ease-in-out infinite alternate}
+.prismy .blob:nth-child(2){animation-duration:11s}.prismy .blob:nth-child(3){animation-duration:7s}.prismy .blob:nth-child(4){animation-duration:13s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes shad{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.82);opacity:.6}}
+@keyframes drift{from{transform:translate(-6px,-4px) scale(1)}to{transform:translate(8px,6px) scale(1.12)}}
+.prismy .m{display:none}
+.prismy[data-mood=smile] .m-smile,.prismy[data-mood=grin] .m-grin,.prismy[data-mood=oh] .m-oh,.prismy[data-mood=calm] .m-calm{display:inline}
+.prismy.hop .body{animation:hop .7s ease,float 5s ease-in-out .7s infinite}
+@keyframes hop{30%{transform:translateY(-26px) rotate(-8deg) scale(1.05)}60%{transform:translateY(0) rotate(5deg) scale(.97)}}
+.bubble{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:16px 18px;box-shadow:0 10px 30px -18px rgba(31,40,120,.35);position:relative}
+.bubble .who{font-size:14px;font-weight:600;color:var(--violet);margin-bottom:2px}
+.listen{margin-top:8px;font-size:15px;font-weight:600;color:var(--blue);display:inline-flex;gap:6px;align-items:center;min-height:44px}
+/* welcome */
+#welcome{justify-content:space-between;text-align:center}
+#welcome .hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+[hidden]{display:none!important}
+.vid{position:relative;height:min(400px,48vh);margin:0 -22px;overflow:hidden}
+.vid video{width:100%;height:100%;object-fit:cover;object-position:50% 56%;display:block;-webkit-mask-image:radial-gradient(75% 70% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(75% 70% at 50% 52%,#000 62%,transparent 100%)}
+.vid.gone{display:none}
+.cap{position:absolute;left:16px;right:16px;bottom:10px;margin:0;text-align:center;font-size:18px;font-weight:500}
+.cap:empty{display:none}
+.cap span{background:rgba(29,27,56,.82);color:#fff;padding:4px 12px;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.7}
+.skip{position:absolute;top:10px;right:18px;min-height:48px;padding:0 18px;display:flex;align-items:center;gap:8px;border-radius:22px;background:rgba(255,255,255,.85);border:1.5px solid var(--line);font-size:16px;font-weight:600;color:#1d1b38}
+#welcome .hero{gap:14px}
+#welcome .seq{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
+#welcome .seq.show{opacity:1;transform:none}
+#welcome .seq:not(.show){visibility:hidden}
+body.calm #welcome .seq{opacity:1;transform:none;visibility:visible}
+@media(prefers-reduced-motion:reduce){#welcome .seq{opacity:1;transform:none;visibility:visible}}
+#welcome h1 span{background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* checkin */
+.moods{display:grid;gap:12px;margin-top:20px}
+.mood{min-height:64px;border-radius:22px;background:var(--surface);border:1.5px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 18px;font-weight:500;text-align:left}
+.mood i{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal}
+.mood[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,77,255,.18)}
+/* today */
+.idea{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center;margin:4px 0 22px}
+.ring{display:flex;align-items:center;gap:14px;background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:14px 18px;margin-bottom:18px}
+.ring svg{width:64px;height:64px;flex:none}
+.habits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.habit{border-radius:24px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative}
+.habit .t{font-weight:600;font-size:17px;line-height:1.3}
+.habit .k{font-size:14px;opacity:.8}
+.habit .chk{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.6);display:grid;place-items:center}
+.habit.done .chk{background:var(--ink);color:var(--bg)}
+.habit .hi{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center}
+.habit .hi svg{width:22px;height:22px}
+/* habit detail */
+.timer{position:relative;width:220px;height:220px;margin:8px auto 4px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .tv{position:absolute;inset:0;display:grid;place-items:center;font-size:42px;font-weight:600}
+.steps{margin:14px 0 18px;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;gap:12px}
+.steps b{color:var(--violet)}
+.stack{display:grid;gap:12px;margin-top:auto}
+/* chat */
+#chat{padding-bottom:0}
+.msgs{flex:1;display:flex;flex-direction:column;gap:12px;padding:8px 0 12px}
+.msg{max-width:85%;padding:14px 16px;border-radius:22px;line-height:1.45}
+.msg.p{background:var(--surface);border:1.5px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.u{background:var(--blue);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 14px;position:sticky;bottom:0;background:var(--bg)}
+.chip{min-height:48px;padding:0 18px;border-radius:24px;background:var(--surface);border:1.5px solid var(--line);font-size:16px;font-weight:500}
+/* progress */
+.week{display:grid;gap:10px;margin:16px 0 22px}
+.day{display:grid;grid-template-columns:48px 1fr 32px;gap:10px;align-items:center;font-size:16px}
+.bar{height:22px;border-radius:11px;background:var(--soft);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:11px;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--violet))}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:16px}
+.card .n{font-size:32px;font-weight:600;line-height:1.1}
+/* program */
+.journey{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:0}
+.journey li{display:grid;grid-template-columns:40px 1fr;gap:14px;padding-bottom:20px;position:relative}
+.journey li:not(:last-child)::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--soft);color:var(--muted)}
+.dot.ok{background:var(--ink);color:var(--bg)}.dot.now{background:linear-gradient(135deg,var(--cyan),var(--blue) 50%,var(--pink));color:#fff}
+/* settings */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.seg button{min-height:56px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}
+.switch button{width:64px;height:36px;border-radius:18px;background:var(--soft);position:relative;flex:none}
+.switch button::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .2s}
+.switch button[aria-checked=true]{background:var(--blue)}.switch button[aria-checked=true]::after{left:32px}
+/* sign in */
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 16px;background:var(--soft);padding:6px;border-radius:24px}
+.methods button{min-height:54px;border-radius:18px;font-weight:600;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted)}
+.methods button svg{width:22px;height:22px}
+.methods button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 4px 14px -6px rgba(31,40,120,.3)}
+.field label{display:block;font-weight:600;margin-bottom:8px}
+.field input{width:100%;min-height:64px;border-radius:20px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:500 20px Poppins,system-ui,sans-serif;padding:0 18px}
+.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,77,255,.15)}
+.field .hint{font-size:15px;color:var(--muted);margin-top:8px}
+.field .err{font-size:15px;color:#c4204e;margin-top:8px;min-height:22px}
+#code{letter-spacing:.5em;text-align:center;font-size:26px}
+.link{color:var(--blue);font-weight:600;min-height:48px;font-size:16px}
+/* tabs */
+.tabs{flex:none;display:none;grid-template-columns:repeat(4,1fr);padding:8px 10px 20px;background:var(--surface);border-top:1.5px solid var(--line)}
+.tabs.on{display:grid}
+.tab{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;color:var(--muted);border-radius:18px}
+.tab svg{width:26px;height:26px}
+.tab[aria-current=page]{color:var(--ink);background:var(--soft)}
+.toast{position:absolute;left:22px;right:22px;bottom:110px;background:var(--ink);color:var(--bg);border-radius:22px;padding:16px 18px;font-weight:500;transform:translateY(30px);opacity:0;pointer-events:none;transition:.35s}
+.toast.on{transform:none;opacity:1}
+.sparkle{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;animation:spark 1.1s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+body.calm *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:500px){.status{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone" id="phone">
+ <div class="status"><span>9:41</span><span aria-hidden="true">●●● ▮</span></div>
+
+ <!-- WELCOME -->
+ <section class="view on" id="welcome" aria-label="Welcome">
+  <div class="hero">
+   <div class="vid" id="vidBox">
+    <video id="intro" src="prismy-intro.mp4" poster="prismy-poster.jpg" playsinline muted autoplay preload="auto"></video>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <button class="skip" id="snd" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Hear Prismy</span></button>
+   </div>
+   <div class="prismy" data-p="210" data-mood="grin" id="wP" hidden></div>
+   <h1 class="seq">Hi, I'm <span>Prismy</span></h1>
+   <p class="muted seq">A little light to walk with you through your PRISM program. One small idea at a time, at your own pace.</p>
+  </div>
+  <div class="stack seq" style="margin-top:20px">
+   <button class="btn primary" data-go="signin">Let's begin <span aria-hidden="true">→</span></button>
+   <p style="font-size:14px" class="muted">Prismy offers healthy-habit ideas. She does not replace your doctor or care team.</p>
+  </div>
+ </section>
+
+ <!-- SIGN IN -->
+ <section class="view" id="signin" aria-label="Make it yours">
+  <div class="row" style="gap:14px;margin-top:6px">
+   <div class="prismy" data-p="84" data-mood="smile" id="siP"></div>
+   <div class="bubble" style="flex:1"><div class="who">Prismy</div><p>Let's make this yours. How would you like me to find you?</p></div>
+  </div>
+  <div class="methods" role="group" aria-label="Sign in with">
+   <button data-mt="phone" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg>Phone</button>
+   <button data-mt="email" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</button>
+   <button data-mt="id" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>PRISM ID</button>
+  </div>
+  <form class="field" id="siForm" novalidate>
+   <label for="siIn" id="siLbl">Your phone number</label>
+   <input id="siIn" type="tel" inputmode="tel" autocomplete="tel" placeholder="(410) 555-0123">
+   <p class="hint" id="siHint">We'll text you a 6-digit code.</p>
+   <p class="err" id="siErr" role="alert"></p>
+  </form>
+  <div class="stack">
+   <button class="btn primary" id="siGo">Continue</button>
+   <button class="btn" data-go="checkin" id="siGuest" style="min-height:52px;color:var(--muted)">Explore without signing in</button>
+   <p style="font-size:13px;text-align:center" class="muted">Prototype: nothing you type is sent or saved.</p>
+  </div>
+ </section>
+
+ <!-- VERIFY -->
+ <section class="view" id="verify" aria-label="Enter code">
+  <div class="top"><button class="icon" data-go="signin" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span style="width:52px"></span></div>
+  <h1>Enter your code</h1>
+  <p class="muted" style="margin:8px 0 20px" id="vfTo"></p>
+  <form class="field" id="vfForm" novalidate>
+   <label for="code">6-digit code</label>
+   <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+   <p class="err" id="vfErr" role="alert"></p>
+  </form>
+  <button class="link" id="resend">Send a new code</button>
+  <p class="muted" style="font-size:13px">Prototype: any 6 digits work.</p>
+  <div class="stack"><button class="btn primary" id="vfGo">Verify</button></div>
+ </section>
+
+ <!-- NAME -->
+ <section class="view" id="name" aria-label="Your name">
+  <div style="margin:10px 0 18px"><div class="prismy" data-p="120" data-mood="grin" id="nmP"></div></div>
+  <h1 style="text-align:center">Found you!</h1>
+  <p class="muted" style="text-align:center;margin:8px 0 22px">You're part of the PRISM program. What would you like me to call you?</p>
+  <form class="field" id="nmForm" novalidate><label for="nmIn">Your name</label><input id="nmIn" autocomplete="given-name" maxlength="30"><p class="err" id="nmErr" role="alert"></p></form>
+  <div class="stack"><button class="btn primary" id="nmGo">That's me</button></div>
+ </section>
+
+ <!-- CHECK-IN -->
+ <section class="view" id="checkin" aria-label="Daily check-in">
+  <div class="row" style="gap:14px;margin-top:6px">
+   <div class="prismy" data-p="84" data-mood="smile" id="ckP"></div>
+   <div class="bubble" style="flex:1"><div class="who">Prismy</div><p id="ckSay">Good morning! How's your day going so far?</p></div>
+  </div>
+  <div class="moods" id="moods"></div>
+  <div class="stack" style="margin-top:20px"><button class="btn primary" id="ckNext" disabled style="opacity:.4">Continue</button></div>
+ </section>
+
+ <!-- TODAY -->
+ <section class="view" id="today" aria-label="Today">
+  <div class="top"><div><p class="muted" style="font-size:16px" id="date"></p><h2>Good morning, <span class="uname">Ruth</span></h2></div>
+   <button class="icon" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
+  <div class="idea">
+   <div class="prismy" data-p="86" data-mood="smile" id="tdP"></div>
+   <div class="bubble"><div class="who">One small idea</div><p id="tdIdea"></p><button class="listen" data-say="tdIdea">▶ Listen</button></div>
+  </div>
+  <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--soft)" stroke-width="8"/><circle id="ringArc" cx="32" cy="32" r="26" fill="none" stroke="url(#rg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .6s"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#16d9ec"/><stop offset=".5" stop-color="#1f4dff"/><stop offset="1" stop-color="#ff4fb8"/></linearGradient></defs></svg>
+   <div><p style="font-weight:600" id="ringTxt"></p><p class="muted" style="font-size:15px">Every small step counts. No pressure.</p></div></div>
+  <h2 style="font-size:19px;margin-bottom:12px">Your healthy habits</h2>
+  <div class="habits" id="habits"></div>
+ </section>
+
+ <!-- HABIT DETAIL -->
+ <section class="view" id="habit" aria-label="Habit">
+  <div class="top"><button class="icon" data-go="today" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="muted" style="font-size:16px" id="hbCat"></span><span style="width:52px"></span></div>
+  <h1 id="hbTitle"></h1>
+  <p class="muted" style="margin-top:8px" id="hbWhy"></p>
+  <div class="timer" id="hbTimer"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--soft)" stroke-width="14"/><circle id="tArc" cx="110" cy="110" r="96" fill="none" stroke="url(#rg2)" stroke-width="14" stroke-linecap="round" stroke-dasharray="603.2" stroke-dashoffset="0"/><defs><linearGradient id="rg2"><stop offset="0" stop-color="#16d9ec"/><stop offset=".5" stop-color="#1f4dff"/><stop offset="1" stop-color="#7a3cff"/></linearGradient></defs></svg><div class="tv" id="tVal">10:00</div></div>
+  <ol class="steps" id="hbSteps"></ol>
+  <div class="stack">
+   <button class="btn ghost" id="tBtn">▶ Start timer</button>
+   <button class="btn primary" id="hbDone">I did it</button>
+   <button class="btn" id="hbSkip" style="min-height:52px;color:var(--muted)">Not today</button>
+  </div>
+ </section>
+
+ <!-- CHAT -->
+ <section class="view" id="chat" aria-label="Talk with Prismy">
+  <div class="row" style="padding:4px 0 6px"><div class="prismy" data-p="58" data-mood="smile" id="chP"></div><div><h2>Prismy</h2><p class="muted" style="font-size:14px">Here whenever you need a little nudge</p></div></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+ </section>
+
+ <!-- PROGRESS -->
+ <section class="view" id="progress" aria-label="Progress">
+  <div class="top"><h1>Your week</h1></div>
+  <div class="bubble"><div class="who">Prismy</div><p id="pgSay"></p></div>
+  <div class="week" id="week"></div>
+  <div class="stat">
+   <div class="card"><div class="n" id="pgDays">4</div><p class="muted" style="font-size:15px">days you showed up</p></div>
+   <div class="card"><div class="n" id="pgTotal">0</div><p class="muted" style="font-size:15px">small steps this week</p></div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:14px">Sample data for the prototype.</p>
+ </section>
+
+ <!-- PROGRAM -->
+ <section class="view" id="program" aria-label="My PRISM program">
+  <div class="top"><h1>My PRISM journey</h1></div>
+  <ol class="journey">
+   <li><span class="dot ok">✓</span><div><p style="font-weight:600">Brain health check</p><p class="muted" style="font-size:16px">Completed with your PRISM team.</p></div></li>
+   <li><span class="dot now">2</span><div><p style="font-weight:600">Your personal habits plan</p><p class="muted" style="font-size:16px">Happening now. Prismy helps you with it every day.</p></div></li>
+   <li><span class="dot">3</span><div><p style="font-weight:600">Ongoing support</p><p class="muted" style="font-size:16px">Next check-in with your coach in 6 weeks.</p></div></li>
+  </ol>
+  <div class="card"><p style="font-weight:600">Questions about your plan?</p><p class="muted" style="font-size:16px;margin:4px 0 12px">Your PRISM coach is here to help, Monday to Friday.</p><button class="btn ghost" id="coachBtn">Contact my coach</button></div>
+  <p class="muted" style="font-size:13px;margin-top:14px">Sample stages. They will be replaced with PRISM's real program steps.</p>
+ </section>
+
+ <!-- SETTINGS -->
+ <section class="view" id="settings" aria-label="Settings">
+  <div class="top"><button class="icon" data-go="today" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2><span style="width:52px"></span></div>
+  <p style="font-weight:600;margin-top:8px">Text size</p>
+  <div class="seg" id="sizes"><button data-s="18" style="font-size:16px">A</button><button data-s="20" style="font-size:20px">A</button><button data-s="22" style="font-size:24px">A</button></div>
+  <div class="switch" style="margin-top:18px"><div><p style="font-weight:600">Calm motion</p><p class="muted" style="font-size:15px">Keep Prismy still</p></div><button role="switch" aria-checked="false" id="calm" aria-label="Calm motion"></button></div>
+  <div class="switch"><div><p style="font-weight:600">Morning check-in</p><p class="muted" style="font-size:15px">Prismy says hello at 9:00 am</p></div><button role="switch" aria-checked="true" id="rem" aria-label="Morning check-in"></button></div>
+  <button class="btn ghost" data-go="welcome" style="margin-top:auto">See Prismy's welcome again</button>
+ </section>
+
+ <nav class="tabs" id="tabs" aria-label="Main">
+  <button class="tab" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
+  <button class="tab" data-go="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5c.8 0 1.4.4 1.8 1.1l6.6 11.6c.8 1.5-.2 3.3-1.9 3.3H5.5c-1.7 0-2.7-1.8-1.9-3.3L10.2 4.6c.4-.7 1-1.1 1.8-1.1z"/><path d="M9.5 13.5q2.5 2 5 0"/></svg>Prismy</button>
+  <button class="tab" data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Progress</button>
+  <button class="tab" data-go="program"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My program</button>
+ </nav>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+<p class="note">PRISM · Prismy app prototype v1. Sample names and data for review.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let uid=0;
+function prismySVG(){
+ const i=++uid;
+ const shape='M76 42Q100 0 125 40L176 122Q204 164 158 169L46 177Q-2 179 24 134Z';
+ return `<svg viewBox="0 0 200 215" aria-hidden="true"><defs>
+ <clipPath id="c${i}"><path d="${shape}"/></clipPath>
+ <filter id="b${i}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="e${i}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+ <filter id="g${i}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.5" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="o${i}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+ <radialGradient id="s${i}"><stop offset="0" stop-color="#ff7ad9" stop-opacity=".7"/><stop offset=".45" stop-color="#5b8bff" stop-opacity=".45"/><stop offset="1" stop-color="#5b8bff" stop-opacity="0"/></radialGradient></defs>
+ <ellipse class="shadow" cx="100" cy="200" rx="66" ry="9" fill="url(#s${i})"/>
+ <g class="body">
+  <path d="${shape}" fill="#5b8bff" opacity=".55" filter="url(#o${i})"/>
+  <g clip-path="url(#c${i})" filter="url(#e${i})"><rect width="200" height="200" fill="#1747ff"/>
+   <g filter="url(#b${i})">
+    <ellipse class="blob" cx="112" cy="30" rx="70" ry="38" fill="#ff4a2e"/>
+    <ellipse class="blob" cx="150" cy="70" rx="40" ry="26" fill="#ff43c8"/>
+    <ellipse class="blob" cx="26" cy="138" rx="46" ry="62" fill="#17e6f2"/>
+    <ellipse class="blob" cx="170" cy="150" rx="40" ry="34" fill="#4a1dff"/>
+    <ellipse cx="110" cy="182" rx="60" ry="12" fill="#ff7be3"/>
+    <ellipse cx="96" cy="66" rx="40" ry="14" fill="#9b3dff" opacity=".8"/>
+   </g></g>
+  <g filter="url(#g${i})" stroke="#e8fbff" stroke-width="5" stroke-linecap="round" fill="none">
+   <path d="M71 106Q80 95 89 106"/><path d="M113 106Q122 95 131 106"/>
+   <path class="m m-smile" d="M88 124Q101 136 114 124"/>
+   <path class="m m-calm" d="M93 126Q101 131 109 126"/>
+   <path class="m m-grin" d="M87 122Q101 140 115 122Z" fill="#e8fbff"/>
+   <ellipse class="m m-oh" cx="101" cy="127" rx="5" ry="6" fill="#e8fbff"/>
+  </g></g></svg>`;
+}
+$$('.prismy').forEach(el=>{el.style.width=el.dataset.p+'px';el.innerHTML=prismySVG()});
+const mood=(el,m)=>{el.dataset.mood=m;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')};
+
+const ico={walk:'<path d="M13 4.5a1.5 1.5 0 1 0 0-.1M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M11 8l-2 5"/>',book:'<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>',leaf:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-13 15M5 19l7-7"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>'};
+const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`;
+const HABITS=[
+ {id:'move',cat:'Move',t:'Take a 10-minute walk',k:'10 min',c:'--peach',i:'walk',min:10,why:'Staying active is good for your heart and your brain. A short walk counts.',steps:['Put on comfortable shoes','Walk at an easy, steady pace','Notice three things around you']},
+ {id:'mind',cat:'Mind',t:'Learn something new',k:'15 min',c:'--aqua',i:'book',min:15,why:'Keeping your mind curious, with reading, puzzles or a new skill, keeps it engaged.',steps:['Pick a puzzle, a book or a song','Find a quiet, comfortable spot','Enjoy it. There is no wrong answer']},
+ {id:'connect',cat:'Connect',t:'Call someone you care about',k:'Anytime',c:'--rose',i:'phone',min:0,why:'Time with people we love lifts our mood and keeps us connected.',steps:['Think of a friend or family member','Give them a call or send a message','Ask how their day is going']},
+ {id:'nourish',cat:'Nourish',t:'Add leafy greens to a meal',k:'Lunch or dinner',c:'--leaf',i:'leaf',min:0,why:'Vegetables, berries and whole foods are part of a brain-friendly plate.',steps:['Choose spinach, kale or lettuce','Add a handful to any meal','Enjoy it slowly']},
+ {id:'rest',cat:'Rest',t:'Wind down by 10 pm',k:'Tonight',c:'--lilac',i:'moon',min:0,why:'Good sleep helps your body and mind rest and recharge.',steps:['Dim the lights an hour before bed','Put screens away','Try a few slow, deep breaths']}];
+const MOODS=[
+ {k:'great',l:'Great',c:'#ffd3a1',f:'grin',say:'Love that! Want to use that energy for a short walk today?',h:'move'},
+ {k:'good',l:'Good',c:'#bdf0f6',f:'smile',say:"Nice! How about learning something new today? Even 15 minutes is lovely.",h:'mind'},
+ {k:'okay',l:'Okay',c:'#ddd6ff',f:'calm',say:"Thanks for telling me. Let's keep it simple. A healthy lunch with some greens?",h:'nourish'},
+ {k:'tired',l:'A bit tired',c:'#d2f2c9',f:'calm',say:"That's okay. Let's go gently today. Maybe an early night to recharge?",h:'rest'},
+ {k:'low',l:'Not great',c:'#ffd0ea',f:'oh',say:"I'm here with you. Would talking to someone you trust feel good today?",h:'connect'}];
+const face={great:'M8 14q4 4 8 0Z',good:'M8 14q4 3 8 0',okay:'M8 15h8',tired:'M8 15q4 1 8 0',low:'M8 16q4-3 8 0'};
+
+let st={done:{},mood:null,size:18,calm:false,name:'Ruth'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('prismy')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('prismy',JSON.stringify(st))}catch(e){}};
+
+const tabsV=['today','chat','progress','program'];
+let cur='welcome';
+function go(v){
+ stopTimer();
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+ $('#tabs').classList.toggle('on',tabsV.includes(v));
+ $$('.tab').forEach(t=>t.dataset.go===v?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
+ cur=v;
+ if(v==='today')renderToday();if(v==='progress')renderProgress();if(v==='chat'&&!$('#msgs').children.length)startChat();
+ $('#'+v).scrollTop=0;
+ if(v==='welcome')playWelcome();else{try{vid.pause();vid.muted=true}catch(e){}}
+}
+let wT=[];
+// Captions: fill with Prismy's exact lines [start sec, end sec, text]
+const CAPTIONS=[];
+const vid=$('#intro');
+function isDark(){const c=getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255];return +c[0]<100}
+function revealGreeting(){
+ wT.forEach(clearTimeout);wT=[];
+ const els=$$('#welcome .seq');els.forEach(e=>e.classList.remove('show'));
+ [600,900,1300].forEach((ms,i)=>wT.push(setTimeout(()=>{els[i].style.display=els[i].classList.contains('stack')?'grid':'block';requestAnimationFrame(()=>els[i].classList.add('show'))},ms)));
+}
+function useSvg(){vid.pause();$('#vidBox').classList.add('gone');const p=$('#wP');p.hidden=false;mood(p,'grin')}
+function setSnd(on){const b=$('#snd');b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Sound off':'Hear Prismy'}
+function playWelcome(){
+ $$('#welcome .seq').forEach(e=>{e.classList.remove('show');e.style.display=''});
+ if(isDark()){useSvg();revealGreeting();return}
+ $('#vidBox').classList.remove('gone');$('#wP').hidden=true;
+ vid.muted=true;setSnd(false);try{vid.currentTime=0}catch(e){}
+ const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{});
+ revealGreeting();
+}
+$('#snd').addEventListener('click',()=>{
+ if(!vid.muted&&!vid.paused){vid.muted=true;setSnd(false);return}
+ vid.muted=false;setSnd(true);try{vid.currentTime=0}catch(e){}
+ const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{vid.muted=true;setSnd(false)});
+});
+vid.addEventListener('ended',()=>{if(!vid.muted)setSnd(false);vid.muted=true});
+vid.addEventListener('error',()=>useSvg());
+vid.addEventListener('timeupdate',()=>{const t=vid.currentTime,c=CAPTIONS.find(x=>t>=x[0]&&t<x[1]);const el=$('#cap');
+ const txt=c?c[2]:'';if(el.dataset.t!==txt){el.dataset.t=txt;el.innerHTML='';if(txt){const sp=document.createElement('span');sp.textContent=txt;el.appendChild(sp)}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+// sign in
+const MT={phone:{l:'Your phone number',t:'tel',im:'tel',ac:'tel',ph:'(410) 555-0123',h:"We'll text you a 6-digit code.",ok:v=>v.replace(/\D/g,'').length>=10,e:'Please enter a 10-digit phone number.'},
+ email:{l:'Your email',t:'email',im:'email',ac:'email',ph:'name@example.com',h:"We'll email you a 6-digit code.",ok:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),e:'Please check your email address.'},
+ id:{l:'Your PRISM ID',t:'text',im:'text',ac:'off',ph:'PR-12345',h:'You can find it on your PRISM welcome letter.',ok:v=>v.replace(/[^a-z0-9]/gi,'').length>=5,e:'Your ID has at least 5 letters or numbers.'}};
+let mt='phone';
+function setMt(k){mt=k;const m=MT[k],i=$('#siIn');
+ $$('.methods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mt===k));
+ $('#siLbl').textContent=m.l;$('#siHint').textContent=m.h;$('#siErr').textContent='';
+ i.type=m.t;i.inputMode=m.im;i.autocomplete=m.ac;i.placeholder=m.ph;i.value=''}
+$('.methods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMt(b.dataset.mt)});
+function siSubmit(e){e&&e.preventDefault();const v=$('#siIn').value.trim(),m=MT[mt];
+ if(!m.ok(v)){$('#siErr').textContent=m.e;mood($('#siP'),'oh');$('#siIn').focus();return}
+ $('#siErr').textContent='';
+ if(mt==='id'){toName();return}
+ $('#vfTo').textContent=`We sent it to ${v}. It may take a minute to arrive.`;$('#code').value='';$('#vfErr').textContent='';go('verify')}
+$('#siForm').addEventListener('submit',siSubmit);$('#siGo').addEventListener('click',siSubmit);
+function vfSubmit(e){e&&e.preventDefault();const c=$('#code').value.replace(/\D/g,'');
+ if(c.length!==6){$('#vfErr').textContent='The code has 6 numbers.';return}toName()}
+$('#vfForm').addEventListener('submit',vfSubmit);$('#vfGo').addEventListener('click',vfSubmit);
+$('#code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
+$('#resend').addEventListener('click',()=>toast('A new code is on its way.'));
+function toName(){$('#nmIn').value=st.name;$('#nmErr').textContent='';go('name');mood($('#nmP'),'grin')}
+function nmSubmit(e){e&&e.preventDefault();const v=$('#nmIn').value.trim();
+ if(!v){$('#nmErr').textContent='Please tell me your name.';return}
+ st.name=v;save();setName();go('checkin');$('#ckSay').textContent=`Nice to meet you, ${v}! How's your day going so far?`}
+$('#nmForm').addEventListener('submit',nmSubmit);$('#nmGo').addEventListener('click',nmSubmit);
+function setName(){$$('.uname').forEach(e=>e.textContent=st.name)}
+setName();
+
+// check-in
+$('#moods').innerHTML=MOODS.map(m=>`<button class="mood" data-m="${m.k}" aria-pressed="false"><i style="background:${m.c}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1d1b38" stroke-width="2" stroke-linecap="round"><path d="M8.5 9.5h.01M15.5 9.5h.01" stroke-width="3"/><path d="${face[m.k]}"/></svg></i>${m.l}</button>`).join('');
+$('#moods').addEventListener('click',e=>{const b=e.target.closest('.mood');if(!b)return;
+ $$('.mood').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const m=MOODS.find(x=>x.k===b.dataset.m);st.mood=m.k;save();
+ $('#ckSay').textContent=m.say;mood($('#ckP'),m.f);
+ const n=$('#ckNext');n.disabled=false;n.style.opacity=1;});
+$('#ckNext').addEventListener('click',()=>go('today'));
+
+// today
+$('#date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+function renderToday(){
+ const m=MOODS.find(x=>x.k===st.mood)||MOODS[1];
+ const h=HABITS.find(x=>x.id===m.h);
+ $('#tdIdea').textContent=st.done[h.id]?"You already did today's idea. I'm proud of you. Rest or pick another, it's up to you.":m.say;
+ $('#habits').innerHTML=HABITS.map(x=>`<button class="habit${st.done[x.id]?' done':''}" data-h="${x.id}" style="background:var(${x.c})" aria-label="${x.t}${st.done[x.id]?', done':''}"><span class="hi">${svgI(x.i)}</span><span class="chk" aria-hidden="true">${st.done[x.id]?'✓':''}</span><span><span class="t">${x.t}</span><br><span class="k">${x.cat} · ${x.k}</span></span></button>`).join('');
+ const n=Object.keys(st.done).length;
+ $('#ringArc').style.strokeDashoffset=163.4*(1-n/HABITS.length);
+ $('#ringTxt').textContent=`${n} of ${HABITS.length} small steps today`;
+}
+$('#habits').addEventListener('click',e=>{const b=e.target.closest('.habit');if(b)openHabit(b.dataset.h)});
+
+// habit detail + timer
+let H=null,tLeft=0,tInt=null;
+function openHabit(id){
+ H=HABITS.find(x=>x.id===id);
+ $('#hbCat').textContent=H.cat;$('#hbTitle').textContent=H.t;$('#hbWhy').textContent=H.why;
+ $('#hbSteps').innerHTML=H.steps.map((s,i)=>`<li><b>${i+1}</b>${s}</li>`).join('');
+ $('#hbTimer').style.display=H.min?'block':'none';$('#tBtn').style.display=H.min?'flex':'none';
+ tLeft=H.min*60;drawT();go('habit');
+}
+function drawT(){const m=Math.floor(tLeft/60),s=tLeft%60;$('#tVal').textContent=`${m}:${String(s).padStart(2,'0')}`;
+ $('#tArc').style.strokeDashoffset=H&&H.min?603.2*(1-tLeft/(H.min*60)):0}
+function stopTimer(){clearInterval(tInt);tInt=null;$('#tBtn').textContent='▶ Start timer'}
+$('#tBtn').addEventListener('click',()=>{if(tInt){stopTimer();$('#tBtn').textContent='▶ Resume';return}
+ $('#tBtn').textContent='❚❚ Pause';tInt=setInterval(()=>{tLeft=Math.max(0,tLeft-1);drawT();if(!tLeft){stopTimer();toast('Time! Lovely work.')}},1000)});
+$('#hbDone').addEventListener('click',()=>{st.done[H.id]=1;save();go('today');sparkle();mood($('#tdP'),'grin');
+ toast(['Wonderful. One small step for your brain.','You did it! I knew you could.','That counts. Thank you for showing up.'][Object.keys(st.done).length%3])});
+$('#hbSkip').addEventListener('click',()=>{go('today');mood($('#tdP'),'calm');toast("That's okay. Tomorrow is a new day.")});
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2800)}
+function sparkle(){if(st.calm)return;const p=$('#tdP').getBoundingClientRect(),ph=$('#phone').getBoundingClientRect();
+ const cols=['#ff5a3c','#ff4fb8','#1f4dff','#16d9ec','#7a3cff'];
+ for(let k=0;k<16;k++){const d=document.createElement('span');d.className='sparkle';const a=k/16*6.283;
+  d.style.cssText=`left:${p.left-ph.left+p.width/2}px;top:${p.top-ph.top+p.height/2}px;background:${cols[k%5]};--x:${Math.cos(a)*90}px;--y:${Math.sin(a)*90}px`;
+  $('#phone').appendChild(d);setTimeout(()=>d.remove(),1200)}}
+
+// chat
+const REPLIES={
+ 'Give me an idea':()=>{const h=HABITS.find(x=>!st.done[x.id]);return h?[`How about this: ${h.t.toLowerCase()}. ${h.why}`,'smile']:["You've done all five today. Now it's time to simply enjoy your day.",'grin']},
+ 'Why does this help?':()=>["Small healthy habits, done often, add up. Moving, staying curious, eating well, resting and being with people are all good for your brain.",'smile'],
+ 'Not today':()=>["That's completely okay. You set the pace. I'll be right here tomorrow.",'calm'],
+ 'How am I doing?':()=>{const n=Object.keys(st.done).length;return[n?`You've taken ${n} small step${n>1?'s':''} today. That's something to feel good about.`:"Today is just getting started. Even one small step is a win.",'grin']},
+ 'Talk to my coach':()=>["Your PRISM coach is available Monday to Friday. You can find their details under My program.",'smile']};
+function addMsg(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('#msgs').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'})}
+function startChat(){addMsg(`Hi ${st.name}! I'm happy to see you. What would you like to do?`,'p');
+ $('#chips').innerHTML=Object.keys(REPLIES).map(k=>`<button class="chip">${k}</button>`).join('')}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;addMsg(b.textContent,'u');
+ const [t,f]=REPLIES[b.textContent]();setTimeout(()=>{addMsg(t,'p');mood($('#chP'),f)},600)});
+
+// progress
+const WEEK=[['Mon',3],['Tue',2],['Wed',0],['Thu',4],['Fri',1],['Sat',0]];
+function renderProgress(){const n=Object.keys(st.done).length;const all=[...WEEK,['Today',n]];
+ $('#week').innerHTML=all.map(([d,v])=>`<div class="day"><span class="muted">${d}</span><div class="bar"><span style="width:${v/5*100}%"></span></div><b style="text-align:right">${v}</b></div>`).join('');
+ const days=all.filter(x=>x[1]>0).length,tot=all.reduce((a,x)=>a+x[1],0);
+ $('#pgDays').textContent=days;$('#pgTotal').textContent=tot;
+ $('#pgSay').textContent=`You showed up ${days} days this week. Missing a day is part of life. What matters is coming back.`}
+
+$('#coachBtn').addEventListener('click',()=>toast('Coach contact will appear here in the full app.'));
+
+// listen (text to speech)
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;
+ try{const u=new SpeechSynthesisUtterance($('#'+b.dataset.say).textContent);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){toast('Listening is not available on this device.')}});
+
+// settings
+function applySet(){document.documentElement.style.setProperty('--fs',st.size+'px');
+ $$('#sizes button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===st.size));
+ document.body.classList.toggle('calm',st.calm);$('#calm').setAttribute('aria-checked',st.calm)}
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.size=+b.dataset.s;save();applySet()});
+$('#calm').addEventListener('click',()=>{st.calm=!st.calm;save();applySet()});
+$('#rem').addEventListener('click',e=>{const t=e.currentTarget;t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true')});
+applySet();
+playWelcome();
+}
+</script>
+</body>
+</html>
